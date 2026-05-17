@@ -15,7 +15,7 @@ SECRET_KEY = 'django-insecure-(2n8ai#rif#l8_a*=#tn-_tmmd8+p+z(0%h+y&ee@^o&9b)@dw
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['chatbotservice-g72s.onrender.com']
 
 
 # Application definition
