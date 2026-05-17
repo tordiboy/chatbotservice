@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Support Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            background: #111827;
+            border-bottom: 1px solid #1f2937;
+            flex-shrink: 0;
+        }
+
+        /* CHAT WRAPPER */
+        .chat-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        /* CHAT BOX */
+        #chat-box {
+            width: 100%;
+            max-width: 800px;
+            height: 100%;
+            background: #0b1220;
+            border-radius: 12px;
+            padding: 12px;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        /* MESSAGE CONTAINER */
+        .msg {
+            margin: 10px 0;
+            display: flex;
+        }
+
+        .user {
+            justify-content: flex-end;
+        }
+
+        .bot {
+            justify-content: flex-start;
+        }
+
+        /* BUBBLES */
+        .bubble {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .user .bubble {
+            background: #2563eb;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot .bubble {
+            background: #1f2937;
+            color: #e5e7eb;
+            border-bottom-left-radius: 4px;
+        }
+
+        /* INPUT AREA */
+        #input-area {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            background: #0f172a;
+            flex-shrink: 0;
+            width: 100%;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            background: #111827;
+            color: white;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 768px) {
+            .header {
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            #chat-box {
+                border-radius: 0;
+                height: 100%;
+            }
+
+            .bubble {
+                max-width: 85%;
+                font-size: 13px;
+            }
+
+            #input-area {
+                padding: 8px;
+            }
+
+            button {
+                padding: 10px 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .bubble {
+                max-width: 90%;
+            }
+
+            input {
+                font-size: 13px;
+                padding: 10px;
+            }
+
+            button {
+                font-size: 13px;
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    🤖 AI Customer Support Assistant
+</div>
+
+<div class="chat-wrapper">
+    <div id="chat-box"></div>
+</div>
+
+<div id="input-area">
+    <input type="text" id="message" placeholder="Ask your question..." />
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+let session_id = localStorage.getItem("session_id") || null;
+
+function addMessage(text, sender, isTyping=false) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "msg " + sender;
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+
+    bubble.innerText = isTyping ? "Typing..." : text;
+
+    wrapper.appendChild(bubble);
+    document.getElementById("chat-box").appendChild(wrapper);
+
+    // auto scroll
+    const chatBox = document.getElementById("chat-box");
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    return wrapper;
+}
+
+function sendMessage() {
+    const input = document.getElementById("message");
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    addMessage(text, "user");
+    input.value = "";
+
+    const typingMsg = addMessage("", "bot", true);
+
+    fetch("/chat/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            message: text,
+            session_id: session_id
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        // random delay between 2–5 seconds (feels more human)
+        const delay = Math.floor(Math.random() * 3000) + 2000;
+
+        setTimeout(() => {
+            typingMsg.remove();
+            addMessage(data.reply, "bot");
+
+            if (!session_id) {
+                session_id = data.session_id;
+                localStorage.setItem("session_id", session_id);
+            }
+        }, delay);
+    })
+    .catch(() => {
+        typingMsg.remove();
+        addMessage("⚠ Error connecting to server", "bot");
+    });
+}
+
+// ENTER KEY SUPPORT
+document.getElementById("message").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html>
