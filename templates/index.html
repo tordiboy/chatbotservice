@@ -1,205 +1,177 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Support Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Support Assistant</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        body {
-            margin: 0;
-            font-family: "Segoe UI", Arial, sans-serif;
-            background: #0f172a;
-            color: white;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+body {
+    font-family: "Segoe UI", sans-serif;
+    background: #0f172a;
+    color: white;
+}
 
-        /* HEADER */
-        .header {
-            text-align: center;
-            padding: 12px;
-            font-size: 16px;
-            font-weight: bold;
-            background: #111827;
-            border-bottom: 1px solid #1f2937;
-            flex-shrink: 0;
-        }
+/* HEADER */
+.header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 14px;
+    text-align: center;
+    font-weight: 600;
+    background: #111827;
+    border-bottom: 1px solid #1f2937;
+    z-index: 1000;
+}
 
-        /* CHAT WRAPPER */
-        .chat-wrapper {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            padding: 10px;
-            overflow: hidden;
-        }
+/* CHAT AREA */
+#chat-box {
+    position: absolute;
+    top: 60px;
+    bottom: 70px;
+    width: 100%;
+    overflow-y: auto;
+    padding: 15px;
+}
 
-        /* CHAT BOX */
-        #chat-box {
-            width: 100%;
-            max-width: 800px;
-            height: 100%;
-            background: #0b1220;
-            border-radius: 12px;
-            padding: 12px;
-            overflow-y: auto;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-        }
+/* MESSAGE ROW */
+.msg {
+    display: flex;
+    margin: 8px 0;
+}
 
-        /* MESSAGE CONTAINER */
-        .msg {
-            margin: 10px 0;
-            display: flex;
-        }
+.user {
+    justify-content: flex-end;
+}
 
-        .user {
-            justify-content: flex-end;
-        }
+.bot {
+    justify-content: flex-start;
+}
 
-        .bot {
-            justify-content: flex-start;
-        }
+/* BUBBLES */
+.bubble {
+    padding: 12px 14px;
+    border-radius: 16px;
+    max-width: 75%;
+    font-size: 14px;
+    line-height: 1.4;
+}
 
-        /* BUBBLES */
-        .bubble {
-            max-width: 75%;
-            padding: 10px 14px;
-            border-radius: 14px;
-            font-size: 14px;
-            line-height: 1.4;
-            word-wrap: break-word;
-        }
+/* USER */
+.user .bubble {
+    background: #2563eb;
+    border-bottom-right-radius: 4px;
+}
 
-        .user .bubble {
-            background: #2563eb;
-            color: white;
-            border-bottom-right-radius: 4px;
-        }
+/* BOT */
+.bot .bubble {
+    background: #1f2937;
+    border-bottom-left-radius: 4px;
+}
 
-        .bot .bubble {
-            background: #1f2937;
-            color: #e5e7eb;
-            border-bottom-left-radius: 4px;
-        }
+/* FIXED INPUT */
+#input-area {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    background: #0f172a;
+    border-top: 1px solid #1f2937;
+}
 
-        /* INPUT AREA */
-        #input-area {
-            display: flex;
-            gap: 10px;
-            padding: 10px;
-            background: #0f172a;
-            flex-shrink: 0;
-            width: 100%;
-            max-width: 800px;
-            margin: auto;
-        }
+/* INPUT */
+input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 25px;
+    border: none;
+    outline: none;
+    background: #111827;
+    color: white;
+}
 
-        input {
-            flex: 1;
-            padding: 12px;
-            border-radius: 10px;
-            border: none;
-            outline: none;
-            background: #111827;
-            color: white;
-            font-size: 14px;
-        }
+/* BUTTON */
+button {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: none;
+    background: #25D366;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
 
-        button {
-            padding: 12px 18px;
-            border: none;
-            border-radius: 10px;
-            background: #2563eb;
-            color: white;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 14px;
-        }
+/* TYPING */
+.typing {
+    opacity: 0.6;
+    font-style: italic;
+}
 
-        button:hover {
-            background: #1d4ed8;
-        }
+/* DESKTOP CENTER */
+@media (min-width: 768px) {
+    #chat-box {
+        max-width: 700px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
 
-        /* MOBILE RESPONSIVE */
-        @media (max-width: 768px) {
-            .header {
-                font-size: 14px;
-                padding: 10px;
-            }
+    #input-area {
+        max-width: 700px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
 
-            #chat-box {
-                border-radius: 0;
-                height: 100%;
-            }
-
-            .bubble {
-                max-width: 85%;
-                font-size: 13px;
-            }
-
-            #input-area {
-                padding: 8px;
-            }
-
-            button {
-                padding: 10px 14px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .bubble {
-                max-width: 90%;
-            }
-
-            input {
-                font-size: 13px;
-                padding: 10px;
-            }
-
-            button {
-                font-size: 13px;
-                padding: 10px 12px;
-            }
-        }
-    </style>
+    .header {
+        max-width: 700px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
+</style>
 </head>
 
 <body>
 
 <div class="header">
-    🤖 AI Customer Support Assistant
+🤖 AI Customer Support
 </div>
 
-<div class="chat-wrapper">
-    <div id="chat-box"></div>
-</div>
+<div id="chat-box"></div>
 
 <div id="input-area">
-    <input type="text" id="message" placeholder="Ask your question..." />
-    <button onclick="sendMessage()">Send</button>
+    <input type="text" id="message" placeholder="Type a message..." />
+    <button onclick="sendMessage()">➤</button>
 </div>
 
 <script>
 let session_id = localStorage.getItem("session_id") || null;
 
-function addMessage(text, sender, isTyping=false) {
+function addMessage(text, sender, typing=false) {
     const wrapper = document.createElement("div");
     wrapper.className = "msg " + sender;
 
     const bubble = document.createElement("div");
     bubble.className = "bubble";
 
-    bubble.innerText = isTyping ? "Typing..." : text;
+    if (typing) {
+        bubble.classList.add("typing");
+        bubble.innerText = "Typing...";
+    } else {
+        bubble.innerText = text;
+    }
 
     wrapper.appendChild(bubble);
     document.getElementById("chat-box").appendChild(wrapper);
 
-    // auto scroll
     const chatBox = document.getElementById("chat-box");
     chatBox.scrollTop = chatBox.scrollHeight;
 
@@ -230,7 +202,7 @@ function sendMessage() {
     .then(res => res.json())
     .then(data => {
 
-        // random delay between 2–5 seconds (feels more human)
+        // delay 2–5 seconds
         const delay = Math.floor(Math.random() * 3000) + 2000;
 
         setTimeout(() => {
@@ -249,11 +221,8 @@ function sendMessage() {
     });
 }
 
-// ENTER KEY SUPPORT
 document.getElementById("message").addEventListener("keypress", function(e) {
-    if (e.key === "Enter") {
-        sendMessage();
-    }
+    if (e.key === "Enter") sendMessage();
 });
 </script>
 
